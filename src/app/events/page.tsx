@@ -12,6 +12,10 @@ const IMTIAZ_WHATSAPP_URL = "https://wa.me/971556162589";
 /** Noon in this zone — used so calendar day matches the listed date when formatting. */
 const EVENT_DAY_REF_OFFSET: Partial<Record<string, string>> = {
   "Asia/Dubai": "+04:00",
+  "Africa/Lagos": "+01:00",
+  "America/Los_Angeles": "-08:00",
+  "Australia/Melbourne": "+11:00",
+  "Asia/Karachi": "+05:00",
   "Asia/Kolkata": "+05:30",
   "Europe/Amsterdam": "+01:00",
 };
@@ -35,10 +39,9 @@ type EventListing = {
   fullFlyer?: boolean;
 };
 
-const events: EventListing[] = [
-  /* Sourced from the shared featured-events record so these cards and the
-     homepage popup carousel always show the same details. */
-  ...featuredEvents.map((ev): EventListing => ({
+/* Shared with the homepage popup carousel. */
+const events: EventListing[] =
+  featuredEvents.map((ev): EventListing => ({
     title: `${ev.title} - ${ev.subtitle}`,
     dates: [...ev.dates],
     scheduleSummary: ev.timeLabel,
@@ -49,165 +52,7 @@ const events: EventListing[] = [
     timeZone: ev.timeZone,
     timeZoneLabel: ev.timeZoneLabel,
     fullFlyer: ev.fullFlyer,
-  })),
-  {
-    title: "AZIZI Crazy Studio Sale - 2 Days Event Only",
-    dates: ["2026-09-05", "2026-09-06"],
-    scheduleSummary: "10:00 AM to 9:00 PM",
-    location: "Office 1302, 13th Floor, Conrad Sales Office Tower — Waterfront Gated Community, Dubai",
-    excerpt:
-      "Two-day studio sale at the Azizi Waterfront gated community. Free valet parking. Food and beverages.",
-    imageSrc: "/Events/download%20-%202026-09-03T084219.565.jpg",
-    badge: "Past Event",
-    imagePosition: "bottom",
-  },
-  {
-    title: "26 July Kolkata - Danube event",
-    dates: ["2026-07-26"],
-    scheduleSummary: "Danube event at JW Marriott",
-    location: "JW Marriott, Kolkata",
-    excerpt: "Join us in Kolkata at JW Marriott for the Danube event, featuring exclusive property showcases and investment opportunities.",
-    imageSrc: "/Events/Kolkata.jpg",
-    timeZone: "Asia/Kolkata",
-    timeZoneLabel: "Kolkata (IST)",
-    badge: "Regional event",
-  },
-  {
-    title: "18 & 19 July Hyderabad - Danube event",
-    dates: ["2026-07-18", "2026-07-19"],
-    scheduleSummary: "Two-day property exhibition — session timings shared after registration",
-    location: "Park Hyatt, Hyderabad",
-    excerpt: "Join us in Hyderabad at Park Hyatt for the Danube event, featuring exclusive property showcases and investment opportunities across the weekend.",
-    imageSrc: "/Events/Hyderabad.jpg",
-    timeZone: "Asia/Kolkata",
-    timeZoneLabel: "Hyderabad (IST)",
-    badge: "Regional event",
-  },
-  {
-    title: "11 & 12 July Trichy / Chennai",
-    dates: ["2026-07-11", "2026-07-12"],
-    scheduleSummary: "Two-day property exhibition — session timings shared after registration",
-    location: "Trichy or Chennai",
-    excerpt: "Meet ARK Vision for a curated property expo — developer showcases, investment walkthroughs, and one-to-one advisory across the weekend.",
-    imageSrc: "/Events/Chennai.jpg",
-    timeZone: "Asia/Kolkata",
-    timeZoneLabel: "India (IST)",
-    badge: "Regional event",
-  },
-  {
-    title: "4 & 5 July Bengaluru - Coffee Event",
-    dates: ["2026-07-04", "2026-07-05"],
-    scheduleSummary: "Two-day property exhibition — session timings shared after registration",
-    location: "Bengaluru",
-    excerpt: "Meet ARK Vision in Bengaluru for a special Coffee Event, featuring expert investment guidance and one-to-one advisory across the weekend.",
-    imageSrc: "/Events/Bangalore.jpg",
-    timeZone: "Asia/Kolkata",
-    timeZoneLabel: "Bengaluru (IST)",
-    badge: "Regional event",
-  },
-  {
-    title: "20 & 21 June WADAN EVENT",
-    dates: ["2026-06-20", "2026-06-21"],
-    scheduleSummary: "Two-day property exhibition — session timings shared after registration",
-    location:
-      "Wadan Development, Boulevard Plaza Tower - 2, 13th Floor, Downtown, Dubai",
-    excerpt:
-      "Join ARK Vision at Wadan Development for a curated property exhibition, expert investment guidance, and one-to-one advisory across the weekend.",
-    imageSrc: "/Dubai%20City%20Tour.jpg",
-  },
-  {
-    title: "6 & 7 June Imtiaz Sales Center",
-    dates: ["2026-06-06", "2026-06-07"],
-    scheduleSummary: "Two-day property exhibition — session timings shared after registration",
-    location:
-      "Imtiaz Sales Center, Suite 303, Park Heights Square 1, Dubai Hills, Dubai, United Arab Emirates",
-    excerpt:
-      "Join ARK Vision at the Imtiaz Sales Center for a curated property exhibition, expert investment guidance, and one-to-one advisory across the weekend.",
-    imageSrc: "/dubai%20image.jpg",
-  },
-  {
-    title: "6 & 7 June Bangalore - ITC Windsor",
-    dates: ["2026-06-06", "2026-06-07"],
-    scheduleSummary: "Two-day property exhibition — session timings shared after registration",
-    location: "ITC Windsor, A Luxury Collection Hotel, Bangalore",
-    excerpt: "Meet ARK Vision in Bangalore for a curated Dubai and UAE property expo — developer showcases, investment walkthroughs, and one-to-one advisory across the weekend.",
-    imageSrc:
-      "https://plus.unsplash.com/premium_photo-1697729447666-c39f50d595ea?q=80&w=1471&auto=format&fit=crop",
-    timeZone: "Asia/Kolkata",
-    timeZoneLabel: "Bangalore (IST)",
-    badge: "Regional event",
-  },
-  {
-    title: "30 & 31 May Indore - Sayaji Hotel",
-    dates: ["2026-05-30", "2026-05-31"],
-    scheduleSummary: "Two-day property exhibition — session timings shared after registration",
-    location: "Sayaji Hotel, Indore",
-    excerpt: "Meet ARK Vision in Indore for a curated Dubai and UAE property expo — developer showcases, investment walkthroughs, and one-to-one advisory across the weekend.",
-    imageSrc:
-      "https://images.unsplash.com/photo-1775585571570-5c937c7c2dd5?q=80&w=687&auto=format&fit=crop",
-    timeZone: "Asia/Kolkata",
-    timeZoneLabel: "Indore (IST)",
-    badge: "Regional event",
-  },
-  {
-    title: "24 May Kolkata - ITC Royal Bengal",
-    dates: ["2026-05-24"],
-    scheduleSummary: "24 May",
-    location: "ITC Royal Bengal, Kolkata",
-    excerpt: "24 May Kolkata - ITC Royal Bengal",
-    imageSrc:
-      "https://images.unsplash.com/photo-1571679654681-ba01b9e1e117?fm=jpg&q=80&w=1600&auto=format&fit=crop",
-    timeZone: "Asia/Kolkata",
-    timeZoneLabel: "Kolkata (IST)",
-    badge: "Regional event",
-  },
-  {
-    title: "Hyderabad Property Expo",
-    dates: ["2026-05-16", "2026-05-17"],
-    scheduleSummary: "Two-day property exhibition — session timings shared after registration",
-    location: "Hyderabad, Telangana, India",
-    excerpt:
-      "Meet ARK Vision in Hyderabad for a curated Dubai and UAE property expo — developer showcases, investment walkthroughs, and one-to-one advisory across the weekend.",
-    imageSrc:
-      "https://images.unsplash.com/photo-1741545979534-02f59c742730?w=960&q=80",
-    timeZone: "Asia/Kolkata",
-    timeZoneLabel: "Hyderabad (IST)",
-    badge: "Regional event",
-  },
-  {
-    title: "Le Royal Meridien Property Showcase",
-    dates: ["2026-05-09"],
-    scheduleSummary: "One-day exhibition — detailed slots shared after registration",
-    location: "Le Royal Meridien Abu Dhabi — Abu Dhabi, United Arab Emirates",
-    excerpt:
-      "Join ARK Vision at Le Royal Meridien Abu Dhabi for curated property showcases, on-ground advisory, and tailored investment conversations.",
-    imageSrc:
-      "https://images.unsplash.com/photo-1512453979798-5ea266f8880c?w=960&q=80",
-  },
-  {
-    title: "Fairmont Dubai Local Property Event",
-    dates: ["2026-05-16", "2026-05-17"],
-    scheduleSummary: "Two-day event — session details shared with confirmed guests",
-    location:
-      "Fairmont Dubai, Sheikh Zayed Road, Trade Centre — Dubai, United Arab Emirates",
-    excerpt:
-      "A focused weekend event at Fairmont Dubai featuring premium project showcases, expert consultations, and private guidance from the ARK Vision team.",
-    imageSrc:
-      "https://images.unsplash.com/photo-1499092346589-b9b6be3e94b2?w=960&q=80",
-  },
-  {
-    title: "Dubai's Biggest Property Expo — Multi-developer × ARK Vision Real Estate",
-    dates: ["2026-04-25", "2026-04-26"],
-    scheduleSummary:
-      "Weekend exhibition — daily session times shared when you register",
-    location:
-      "Fairmont Dubai, Sheikh Zayed Road, Trade Centre — Dubai, United Arab Emirates",
-    excerpt:
-      "Dubai's largest property showcase — multiple developers × ARK Vision Real Estate. Leading names, new launches, and private advisory sessions across the weekend at Fairmont Dubai.",
-    imageSrc:
-      "https://images.unsplash.com/photo-1748373448914-1d7f882700e2?w=960&q=80",
-  },
-];
+  }));
 
 function eventDayDate(isoDate: string, timeZone: string): Date {
   const offset = EVENT_DAY_REF_OFFSET[timeZone] ?? "+04:00";

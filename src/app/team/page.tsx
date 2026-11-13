@@ -8,7 +8,7 @@ const directorOfSales = [
   { name: "Sachin Madhan", designation: "Director of Sales", image: "/Director%20of%20sales/sachin.JPG" },
   { name: "Pranav Anand", designation: "Director of Sales", image: "/Director%20of%20sales/Pranav.JPG" },
   { name: "Nikhil Chandani", designation: "Director of Sales", image: "/Director%20of%20sales/Nikhil.JPG" },
-  { name: "Sumitra Nayar", designation: "Director of Sales", image: "/Director%20of%20sales/Sumitra.JPG" },
+  { name: "Sumitra Nayak", designation: "Director of Sales", image: "/Director%20of%20sales/Sumitra.JPG" },
   { name: "Aarthi", designation: "International Director of Sales", image: "/Director%20of%20sales/Arti.jpeg" },
   { name: "Pulkit Goyal", designation: "International Director of Sales", image: "/Director%20of%20sales/Pulkit.jpeg" },
 ] as const;
