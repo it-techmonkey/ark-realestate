@@ -1,3 +1,4 @@
+import Image from "next/image";
 import Link from "next/link";
 import {
   ArrowRight,
@@ -16,6 +17,39 @@ const keyStats = [
   { value: "20+", label: "Countries covered" },
   { value: "10+ yrs", label: "Advisory experience" },
 ];
+
+const internationalTeam = [
+  {
+    name: "Aarthi",
+    designation: "International Director of Sales",
+    image: "/international-team/aarthi.jpg",
+  },
+  {
+    name: "Pulkit Goyal",
+    designation: "International Director of Sales",
+    image: "/international-team/pulkit-goyal.jpg",
+  },
+  {
+    name: "Abdul Nadeem",
+    designation: "Portfolio Manager",
+    image: "/international-team/abdul-nadeem.jpg",
+  },
+  {
+    name: "Sana Ansari",
+    designation: "Portfolio Manager",
+    image: "/international-team/sana-ansari.jpg",
+  },
+  {
+    name: "Stamily James",
+    designation: "Portfolio Manager",
+    image: "/international-team/stamily-james.jpg",
+  },
+  {
+    name: "Subham Mishra",
+    designation: "Portfolio Manager",
+    image: "/international-team/subham-mishra.jpg",
+  },
+] as const;
 
 const markets = [
   {
@@ -349,6 +383,45 @@ export default function InternationalPage() {
               </div>
             </div>
           </Reveal>
+        </div>
+      </section>
+
+      <section
+        id="international-team"
+        aria-labelledby="international-team-heading"
+        className="border-b border-white/10 py-12 md:py-16"
+      >
+        <div className="mx-auto max-w-[1280px] px-6 md:px-20">
+          <Reveal>
+            <h2 id="international-team-heading" className={SECTION_TITLE_CLASS}>
+              International Team
+            </h2>
+          </Reveal>
+          <div className="mt-7 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+            {internationalTeam.map((person) => (
+              <Reveal key={person.name} className="h-full">
+                <article className="h-full overflow-hidden rounded-xl border border-white/10 bg-white/[0.03]">
+                  <div className="relative aspect-[5/7]">
+                    <Image
+                      src={person.image}
+                      alt={person.name}
+                      fill
+                      className="object-cover object-top"
+                      sizes="(max-width: 639px) 100vw, (max-width: 1023px) 50vw, 33vw"
+                    />
+                  </div>
+                  <div className="border-t border-white/10 p-4">
+                    <h3 className="font-serif text-xl italic text-[#c9a84c]">
+                      {person.name}
+                    </h3>
+                    <p className="mt-2 text-xs uppercase leading-relaxed tracking-[0.12em] text-white/65">
+                      {person.designation}
+                    </p>
+                  </div>
+                </article>
+              </Reveal>
+            ))}
+          </div>
         </div>
       </section>
 
