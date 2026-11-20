@@ -23,7 +23,7 @@ const vicePresidents = [
   },
   {
     name: "Vinit Chelani",
-    designation: "Assistant Vice President",
+    designation: "Vice President",
     image: "/final%20images/Leaders/vinat sir.jpg.jpeg",
     unoptimized: true,
   },

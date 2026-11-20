@@ -32,7 +32,7 @@ export const leadershipProfiles: LeadershipProfile[] = [
   },
   {
     name: "Vinit Chelani",
-    designation: "Assistant Vice President",
+    designation: "Vice President",
     image: `${LEADERS_BASE}/vinat sir.jpg.jpeg`,
     unoptimized: true,
   },
