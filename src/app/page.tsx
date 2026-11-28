@@ -22,6 +22,8 @@ import TestimonialVideos from "@/components/TestimonialVideos";
 import { PremiumSection, TrustMetricRail } from "@/components/PremiumSection";
 import ContactInquiryForm from "@/components/ContactInquiryForm";
 import { blogPosts as landingBlogPosts } from "@/data/blogPosts";
+import { arkProjects } from "@/data/arkProjects";
+import { officeAddress } from "@/data/officeAddress";
 import { propertyOfMonthConfig } from "@/data/propertyOfMonth";
 import {
   getPropertyListingsByProjectIds,
@@ -45,6 +47,22 @@ const awardImages = [
   "/awards/WhatsApp%20Image%202026-04-09%20at%209.35.40%20PM.jpeg",
 ];
 
+const damacAward = {
+  label: "DAMAC Top Performing Broker",
+  year: "2026",
+  detail: "6th Place · Q3 Brokers Awards",
+  icon: <Award size={16} />,
+};
+
+const awardSlides = [
+  {
+    src: "/awards/damac-q3-brokers-awards-2026.png",
+    alt: "ARK Vision’s DAMAC Q3 Brokers Awards 2026 trophy for 6th place",
+    aspectRatio: 1014 / 1600,
+  },
+  ...awardImages.map((src, index) => ({ src, alt: `Award ${index + 1}` })),
+];
+
 const blogPosts = landingBlogPosts.slice(0, 3);
 
 const awardsCopy =
@@ -58,6 +76,7 @@ const trustMetrics = [
 ];
 
 const awardHighlights = [
+  damacAward,
   { label: "Top Broker Recognition", year: "2026", icon: <Award size={16} /> },
   { label: "Developer Partner Excellence", year: "2025", icon: <Building2 size={16} /> },
   { label: "Sales Performance Leadership", year: "2024", icon: <Sparkles size={16} /> },
@@ -112,17 +131,19 @@ const IMG = {
 } as const;
 
 export default async function HomePage() {
-  const recentLaunches = await getPropertyListingsByProjectIds(RECENT_LAUNCH_IDS);
-  const propertyOfMonth = propertyOfMonthConfig.enabled
-    ? await getProjectDetailBySlug(propertyOfMonthConfig.slug)
-    : null;
-  const popularProperties = [
+  const [highlightListings, recentLaunches, propertyOfMonth] = await Promise.all([
+    getPropertyListingsByProjectIds(arkProjects.map((project) => project.id)),
+    getPropertyListingsByProjectIds(RECENT_LAUNCH_IDS),
+    propertyOfMonthConfig.enabled ? getProjectDetailBySlug(propertyOfMonthConfig.slug) : null,
+  ]);
+  const existingHighlights = [
     ...(propertyOfMonth?.listing ? [propertyOfMonth.listing] : []),
     ...recentLaunches,
   ].filter(
     (prop, index, props) =>
       props.findIndex((candidate) => candidate.slug === prop.slug) === index
-  );
+  ).slice(0, 4);
+  const popularProperties = [...highlightListings, ...existingHighlights];
 
   return (
     <div className="min-h-screen overflow-x-clip bg-[#050505]">
@@ -263,7 +284,7 @@ export default async function HomePage() {
                   {awardsCopy}
                 </p>
               </div>
-              <div className="grid gap-3 sm:grid-cols-3">
+              <div className="grid gap-3 sm:grid-cols-2">
                 {awardHighlights.map((item) => (
                   <div
                     key={item.label}
@@ -276,12 +297,15 @@ export default async function HomePage() {
                     <p className="mt-2 text-[11px] uppercase tracking-[1.5px] text-white/60">
                       {item.label}
                     </p>
+                    {"detail" in item && (
+                      <p className="mt-1 text-xs text-white/55">{item.detail}</p>
+                    )}
                   </div>
                 ))}
               </div>
             </div>
           </div>
-          <AwardsRollCarousel images={awardImages} bodyText={awardsCopy} />
+          <AwardsRollCarousel slides={awardSlides} bodyText={awardsCopy} />
         </FlowParallax>
         </section>
       </Reveal>
@@ -294,7 +318,7 @@ export default async function HomePage() {
               <div className="flex items-center justify-center gap-4">
                 <span className="h-px w-12 bg-gradient-to-r from-transparent to-[#c9a84c]" />
                 <span className="text-[10px] font-light uppercase tracking-[5px] text-[#c9a84c]">
-                  Market Highlights
+                  Property Highlights
                 </span>
                 <span className="h-px w-12 bg-gradient-to-l from-transparent to-[#c9a84c]" />
               </div>
@@ -311,64 +335,90 @@ export default async function HomePage() {
 
             {/* Property Cards Grid */}
             <div className="mx-auto grid max-w-[1120px] grid-cols-1 gap-6 md:grid-cols-2 xl:grid-cols-3">
-              {popularProperties.slice(0, 4).map((prop) => (
+              {popularProperties.map((prop) => (
                 <div
                   key={prop.slug}
                   className="card-premium group relative overflow-hidden rounded-2xl border border-white/[0.08] bg-[#0a0a0a] transition-all duration-300 hover:border-[#c9a84c]/30"
                 >
                   {/* Image Container */}
-                  <Link href={`/properties/${prop.slug}`} className="block">
-                    <div className="relative aspect-[4/5] overflow-hidden">
-                      {/* Property Image */}
-                      <div
-                        className="absolute inset-0 bg-cover bg-center transition duration-500 ease-out group-hover:scale-105 group-hover:saturate-150"
-                        style={{ backgroundImage: `url(${prop.image})` }}
-                      />
-
-                      {/* Gradient Overlay */}
-                      <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/30 to-transparent" />
-
-                      {/* Top Badge - Property Type */}
-                      <div className="absolute left-4 top-4">
-                        <span className="rounded-full bg-black/60 px-3 py-1.5 text-[10px] uppercase tracking-wider text-white/90">
-                          {prop.credenceCategory}
-                        </span>
+                  <Link href={`/properties/${prop.slug}`} aria-label={`View ${prop.title}`} className="block">
+                    {prop.marketingFlyer ? (
+                      <div className="relative aspect-[4/5] bg-black">
+                        <Image
+                          src={prop.image}
+                          alt={`${prop.title} project flyer`}
+                          fill
+                          className="object-contain"
+                          sizes="(max-width: 767px) 95vw, (max-width: 1279px) 50vw, 33vw"
+                        />
                       </div>
+                    ) : (
+                      <div className="relative aspect-[4/5] overflow-hidden">
+                        {/* Property Image */}
+                        <div
+                          className="absolute inset-0 bg-cover bg-center transition duration-500 ease-out group-hover:scale-105 group-hover:saturate-150"
+                          style={{ backgroundImage: `url(${prop.image})` }}
+                        />
 
-                      {/* Favorite marker */}
-                      <span
-                        className="absolute right-4 top-4 flex h-9 w-9 items-center justify-center rounded-full bg-black/50 text-white/70 transition-all duration-300 group-hover:scale-110 group-hover:bg-[#c9a84c] group-hover:text-black"
-                        aria-hidden="true"
-                      >
-                        <Heart size={16} />
-                      </span>
+                        {/* Gradient Overlay */}
+                        <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/30 to-transparent" />
 
-                      {/* Property Stats - Bottom of Image */}
-                      <div className="absolute bottom-0 left-0 right-0 p-4">
-                        <div className="flex items-center justify-between border-t border-white/10 pt-3">
-                          <div className="flex items-center gap-3 text-white/90">
-                            <div className="flex items-center gap-1.5">
-                              <span className="font-serif text-lg italic text-[#c9a84c]" style={{ fontFamily: "var(--font-serif)" }}>{prop.beds}</span>
-                              <span className="text-[10px] uppercase tracking-wider text-white/60">Beds</span>
-                            </div>
-                            <span className="text-white/20">|</span>
-                            <div className="flex items-center gap-1.5">
-                              <span className="font-serif text-lg italic text-[#c9a84c]" style={{ fontFamily: "var(--font-serif)" }}>{prop.baths}</span>
-                              <span className="text-[10px] uppercase tracking-wider text-white/60">Baths</span>
-                            </div>
-                            <span className="text-white/20">|</span>
-                            <div className="flex items-center gap-1.5">
-                              <span className="font-serif text-lg italic text-[#c9a84c]" style={{ fontFamily: "var(--font-serif)" }}>{prop.sqft}</span>
-                              <span className="text-[10px] uppercase tracking-wider text-white/60">ft²</span>
-                            </div>
+                        {/* Top Badge - Property Type */}
+                        <div className="absolute left-4 top-4">
+                          <span className="rounded-full bg-black/60 px-3 py-1.5 text-[10px] uppercase tracking-wider text-white/90">
+                            {prop.credenceCategory}
+                          </span>
+                        </div>
+
+                        {/* Favorite marker */}
+                        <span
+                          className="absolute right-4 top-4 flex h-9 w-9 items-center justify-center rounded-full bg-black/50 text-white/70 transition-all duration-300 group-hover:scale-110 group-hover:bg-[#c9a84c] group-hover:text-black"
+                          aria-hidden="true"
+                        >
+                          <Heart size={16} />
+                        </span>
+
+                        {/* Property Stats - Bottom of Image */}
+                        <div className="absolute bottom-0 left-0 right-0 p-4">
+                          <div className="flex items-center justify-between border-t border-white/10 pt-3">
+                            {prop.residences ? (
+                              <div className="flex flex-wrap gap-x-3 gap-y-1 text-sm text-white/90">
+                                <span>{prop.residences.bedrooms}</span>
+                                {prop.areaMinSqFt > 0 && <span>{prop.sqft}</span>}
+                              </div>
+                            ) : (
+                              <div className="flex items-center gap-3 text-white/90">
+                                <div className="flex items-center gap-1.5">
+                                  <span className="font-serif text-lg italic text-[#c9a84c]" style={{ fontFamily: "var(--font-serif)" }}>{prop.beds}</span>
+                                  <span className="text-[10px] uppercase tracking-wider text-white/60">Beds</span>
+                                </div>
+                                <span className="text-white/20">|</span>
+                                <div className="flex items-center gap-1.5">
+                                  <span className="font-serif text-lg italic text-[#c9a84c]" style={{ fontFamily: "var(--font-serif)" }}>{prop.baths}</span>
+                                  <span className="text-[10px] uppercase tracking-wider text-white/60">Baths</span>
+                                </div>
+                                <span className="text-white/20">|</span>
+                                <div className="flex items-center gap-1.5">
+                                  <span className="font-serif text-lg italic text-[#c9a84c]" style={{ fontFamily: "var(--font-serif)" }}>{prop.sqft}</span>
+                                  <span className="text-[10px] uppercase tracking-wider text-white/60">ft²</span>
+                                </div>
+                              </div>
+                            )}
                           </div>
                         </div>
                       </div>
-                    </div>
+                    )}
                   </Link>
 
                   {/* Card Content */}
                   <div className="border-t border-white/[0.06] p-5">
+                    {prop.marketingFlyer && (
+                      <div className="mb-3 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-white/70">
+                        <span className="text-[#c9a84c]">{prop.credenceCategory}</span>
+                        <span>{prop.residences?.bedrooms ?? `${prop.beds} Beds`}</span>
+                        {prop.areaMinSqFt > 0 && <span>{prop.sqft}</span>}
+                      </div>
+                    )}
                     {/* Location */}
                     <div className="flex items-center gap-2 text-white/50">
                       <MapPin size={12} className="text-[#c9a84c]" />
@@ -388,7 +438,7 @@ export default async function HomePage() {
                     {/* CTA Buttons */}
                     <div className="mt-4 flex flex-col gap-2">
                       <Link
-                        href={`/properties/${prop.slug}`}
+                        href={`/properties/${prop.slug}#inquire`}
                         className="group/btn flex h-11 items-center justify-center rounded-lg border border-[#c9a84c] bg-[#c9a84c]/10 text-sm font-medium text-[#c9a84c] transition-all duration-300 hover:bg-[#c9a84c] hover:text-[#060606]"
                       >
                         <span className="flex items-center gap-2">
@@ -558,8 +608,8 @@ export default async function HomePage() {
                 </div>
                 <div>
                   <p className="text-xs uppercase tracking-widest text-white/50">Our Address</p>
-                  <p className="font-light text-white/80 text-sm">Office 1101, CONTROL TOWER</p>
-                  <p className="font-light text-white/80 text-sm">AL Hebiah First - Dubai Motor City - Dubai</p>
+                  <p className="font-light text-white/80 text-sm">{officeAddress.street}</p>
+                  <p className="font-light text-white/80 text-sm">{officeAddress.locality}</p>
                 </div>
               </div>
               <div className="flex gap-4">

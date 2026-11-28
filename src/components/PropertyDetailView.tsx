@@ -9,6 +9,7 @@ import { MapPin, ArrowLeft, Maximize2, X, ChevronLeft, ChevronRight, Share2, Hea
 
 export default function PropertyDetailView({ data }: { data: ProjectDetailPayload }) {
   const { listing, descriptionHtml, gallery } = data;
+  const { marketingFlyer } = listing;
   const hero = listing.image;
   // Unique images list for the gallery and lightbox
   const allImages = Array.from(
@@ -19,7 +20,10 @@ export default function PropertyDetailView({ data }: { data: ProjectDetailPayloa
   const [lightboxOpen, setLightboxOpen] = useState(false);
   const [lightboxIndex, setLightboxIndex] = useState(0);
   
-  const mapHref = `https://www.google.com/maps?q=${listing.latitude},${listing.longitude}`;
+  const hasCoordinates = Boolean(listing.latitude && listing.longitude);
+  const mapQuery = hasCoordinates ? `${listing.latitude},${listing.longitude}` : listing.location;
+  const mapHref = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(mapQuery)}`;
+  const status = listing.readyDate || (listing.residences ? "Off-plan" : "Ready");
 
   const handlePrev = useCallback(() => {
     setLightboxIndex((prev) => (prev === 0 ? allImages.length - 1 : prev - 1));
@@ -74,6 +78,47 @@ export default function PropertyDetailView({ data }: { data: ProjectDetailPayloa
     setActiveImage(allImages[nextIdx] as string);
   };
 
+  const projectSummary = (
+    <>
+      <div className="mb-6 flex gap-2">
+        <span className="inline-block border border-[#c9a84c]/30 bg-black/60 px-3 py-1 text-[10px] uppercase tracking-wider text-[#c9a84c] backdrop-blur-md">
+          {listing.credenceCategory}
+        </span>
+        <span className="inline-block border border-white/20 bg-black/60 px-3 py-1 text-[10px] uppercase tracking-wider text-white/70 backdrop-blur-md">
+          {status}
+        </span>
+      </div>
+      <h1
+        className="mt-3 max-w-4xl font-serif text-4xl font-light italic text-white md:text-6xl"
+        style={{ fontFamily: "var(--font-cormorant)" }}
+      >
+        {listing.title}
+      </h1>
+      <div className="mt-6 flex flex-wrap items-center gap-x-6 gap-y-3">
+        <p className="text-3xl font-light text-[#c9a84c]">{listing.price}</p>
+        <p className="flex items-center gap-2 border-l border-white/20 pl-6 text-sm text-white/60">
+          <MapPin size={16} className="text-[#c9a84c]" /> {listing.location}
+        </p>
+      </div>
+    </>
+  );
+
+  const enlargeButton = (
+    <button
+      type="button"
+      aria-label="Enlarge project image"
+      className={`flex items-center justify-center rounded-full border border-white/20 bg-black/60 text-white transition-colors hover:bg-[#c9a84c] hover:text-black ${
+        marketingFlyer ? "h-9 w-9" : "absolute right-8 top-8 z-20 h-12 w-12"
+      }`}
+      onClick={(event) => {
+        event.stopPropagation();
+        openLightbox(allImages.indexOf(activeImage));
+      }}
+    >
+      <Maximize2 size={marketingFlyer ? 16 : 20} />
+    </button>
+  );
+
   return (
     <div className="min-h-screen bg-[#080808] pb-24 pt-[88px]">
       <div className="mx-auto max-w-[1440px] px-5 lg:px-20">
@@ -86,6 +131,7 @@ export default function PropertyDetailView({ data }: { data: ProjectDetailPayloa
             <span className="truncate text-white/70">{listing.title}</span>
           </nav>
           <div className="flex gap-3">
+             {marketingFlyer && enlargeButton}
              <button className="flex h-9 w-9 items-center justify-center rounded-full border border-white/10 bg-white/5 text-white/60 transition-all hover:bg-white hover:text-black">
                 <Share2 size={16} />
              </button>
@@ -95,22 +141,28 @@ export default function PropertyDetailView({ data }: { data: ProjectDetailPayloa
           </div>
         </div>
 
+        {marketingFlyer && <div className="mb-8">{projectSummary}</div>}
+
         {/* Hero Section */}
         <div className="grid gap-4 lg:h-[640px] lg:grid-cols-12 lg:grid-rows-1">
           {/* Main Large Image Container */}
           <div 
-            className="group relative h-[300px] overflow-hidden rounded-xl border border-white/10 bg-white/5 shadow-2xl cursor-zoom-in sm:h-[420px] lg:col-span-9 lg:row-span-1 lg:h-full"
+            className={`group relative cursor-zoom-in overflow-hidden rounded-xl border border-white/10 shadow-2xl lg:col-span-9 lg:row-span-1 lg:h-full ${
+              marketingFlyer ? "h-[min(145vw,68dvh)] bg-black sm:h-[540px]" : "h-[300px] bg-white/5 sm:h-[420px]"
+            }`}
             onClick={() => openLightbox(allImages.indexOf(activeImage))}
           >
             <Image
               src={activeImage}
-              alt={listing.title}
+              alt={activeImage === marketingFlyer ? `${listing.title} project flyer` : listing.title}
               fill
-              className="object-cover transition-transform duration-1000 group-hover:scale-[1.02]"
+              className={activeImage === marketingFlyer ? "object-contain" : "object-cover transition-transform duration-1000 group-hover:scale-[1.02]"}
               sizes="(max-width: 1024px) 100vw, 75vw"
               priority
             />
-            <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-transparent to-transparent pointer-events-none" />
+            {!marketingFlyer && (
+              <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/90 via-transparent to-transparent" />
+            )}
             
             {/* Hero Navigation Arrows */}
             {allImages.length > 1 && (
@@ -130,39 +182,13 @@ export default function PropertyDetailView({ data }: { data: ProjectDetailPayloa
               </div>
             )}
 
-            <div className="absolute bottom-0 left-0 right-0 p-8 md:p-12 pointer-events-none">
-              <div className="mb-6 flex gap-2">
-                <span className="inline-block border border-[#c9a84c]/30 bg-black/60 px-3 py-1 text-[10px] uppercase tracking-wider text-[#c9a84c] backdrop-blur-md">
-                  {listing.credenceCategory}
-                </span>
-                <span className="inline-block border border-white/20 bg-black/60 px-3 py-1 text-[10px] uppercase tracking-wider text-white/70 backdrop-blur-md">
-                   {listing.readyDate || "Ready"}
-                </span>
+            {!marketingFlyer && (
+              <div className="pointer-events-none absolute inset-x-0 bottom-0 p-8 md:p-12">
+                {projectSummary}
               </div>
-              <h1
-                className="mt-3 max-w-4xl font-serif text-4xl font-light italic text-white md:text-6xl"
-                style={{ fontFamily: "var(--font-cormorant)" }}
-              >
-                {listing.title}
-              </h1>
-              <div className="mt-6 flex items-center gap-6">
-                <p className="text-3xl font-light text-[#c9a84c]">{listing.price}</p>
-                <span className="h-6 w-px bg-white/20" />
-                <p className="flex items-center gap-2 text-sm text-white/50">
-                   <MapPin size={16} className="text-[#c9a84c]" /> {listing.location}
-                </p>
-              </div>
-            </div>
+            )}
             
-            <button 
-              className="absolute right-8 top-8 z-20 flex h-12 w-12 items-center justify-center rounded-full border border-white/20 bg-black/60 text-white transition-all hover:bg-[#c9a84c] hover:border-[#c9a84c] hover:text-black hover:scale-110"
-              onClick={(e) => {
-                e.stopPropagation();
-                openLightbox(allImages.indexOf(activeImage));
-              }}
-            >
-               <Maximize2 size={20} />
-            </button>
+            {!marketingFlyer && enlargeButton}
           </div>
 
           {/* Vertical Gallery Sidebar */}
@@ -208,10 +234,10 @@ export default function PropertyDetailView({ data }: { data: ProjectDetailPayloa
         <div className="mt-16 grid gap-16 lg:grid-cols-[1fr_380px]">
           <div className="space-y-16">
             <section className="grid grid-cols-2 gap-8 rounded-2xl border border-white/5 bg-white/[0.01] p-10 backdrop-blur-sm md:grid-cols-4">
-                <Detail label="Bedrooms" value={listing.maxBedroomsFromUnits > 0 ? `${listing.maxBedroomsFromUnits}` : "—"} />
+                <Detail label="Bedrooms" value={listing.residences?.bedrooms ?? (listing.maxBedroomsFromUnits > 0 ? `${listing.maxBedroomsFromUnits}` : "—")} />
                 <Detail label="Total Area" value={listing.sqft} />
                 <Detail label="Developer" value={listing.builder} />
-                <Detail label="Status" value={listing.readyDate || "Ready"} />
+                <Detail label={listing.residences && listing.readyDate ? "Expected handover" : "Status"} value={status} />
             </section>
 
             <section className="border-b border-white/5 pb-16">
@@ -257,7 +283,7 @@ export default function PropertyDetailView({ data }: { data: ProjectDetailPayloa
                         src={src as string}
                         alt=""
                         fill
-                        className="object-cover"
+                        className={src === marketingFlyer ? "object-contain" : "object-cover"}
                         sizes="(max-width: 640px) 50vw, 33vw"
                       />
                     </div>
@@ -273,18 +299,28 @@ export default function PropertyDetailView({ data }: { data: ProjectDetailPayloa
                 rel="noopener noreferrer"
                 className="group inline-flex items-center gap-3 rounded-full border border-white/10 bg-[#161616] px-8 py-4 text-xs font-medium uppercase tracking-widest text-white/90 transition-all hover:bg-white hover:text-black shadow-lg"
               >
-                <MapPin size={16} className="text-[#c9a84c] group-hover:text-black" /> 
-                Explore Location
+                <MapPin size={16} className="text-[#c9a84c] group-hover:text-black" />
+                {hasCoordinates ? "Explore Location" : "Explore Community"}
               </a>
+              {marketingFlyer && (
+                <a
+                  href={marketingFlyer}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center rounded-full border border-white/10 bg-[#161616] px-8 py-4 text-xs font-medium uppercase tracking-widest text-white/90 transition-colors hover:bg-white hover:text-black"
+                >
+                  View Project Flyer
+                </a>
+              )}
             </div>
           </div>
 
-          <aside className="sticky top-28 h-fit space-y-8">
+          <aside id="inquire" className="sticky top-28 h-fit scroll-mt-28 space-y-8">
             <div className="rounded-2xl border border-white/10 bg-[#060606] p-10 shadow-2xl overflow-hidden relative group">
               <div className="absolute top-0 right-0 w-24 h-24 bg-[#c9a84c]/5 rounded-full -mr-12 -mt-12 transition-all group-hover:scale-150 duration-700" />
               
               <div className="relative z-10 mb-8 space-y-3">
-                <p className="text-[10px] uppercase tracking-widest text-white/30">Registry: #{listing.projectId}</p>
+                <p className="text-[10px] uppercase tracking-widest text-white/30">Listing reference #{listing.projectId}</p>
                 <h3 className="font-serif text-2xl font-medium text-white">{listing.title}</h3>
                 <p className="text-2xl font-light text-[#c9a84c]">{listing.price}</p>
               </div>
@@ -293,7 +329,7 @@ export default function PropertyDetailView({ data }: { data: ProjectDetailPayloa
               
               <div className="space-y-5 mb-10">
                 <InquiryStat label="Portfolio Specialist" value={listing.builder} />
-                <InquiryStat label="Residential Type" value={listing.propertyKind || "Villa"} />
+                <InquiryStat label="Residential Type" value={listing.residences?.types ?? listing.propertyKind} />
                 <InquiryStat label="Community" value={listing.location.split(',')[0]} />
               </div>
 
@@ -376,7 +412,7 @@ export default function PropertyDetailView({ data }: { data: ProjectDetailPayloa
                       : "border-white/5 opacity-30 hover:opacity-100 hover:scale-105"
                   }`}
                 >
-                  <Image src={img as string} alt="" fill className="object-cover " />
+                  <Image src={img as string} alt="" fill className={img === marketingFlyer ? "object-contain" : "object-cover"} />
                 </div>
               ))}
             </div>

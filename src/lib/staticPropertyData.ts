@@ -109,10 +109,12 @@ export function getProjectType(project: {
 }
 
 export function getMainImage(project: {
+  marketingFlyer?: string;
   cover?: string | { src?: string; logo?: string } | null;
   logo?: string | { src?: string; logo?: string } | null;
   photos?: Array<string | { src?: string; logo?: string }> | null;
 }): string | null {
+  if (project.marketingFlyer) return project.marketingFlyer;
   const coverSrc =
     typeof project.cover === "string"
       ? project.cover

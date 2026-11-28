@@ -1,15 +1,14 @@
 "use client";
 
 import Image from "next/image";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useState } from "react";
 
 type AwardsRollCarouselProps = {
-  images: string[];
+  slides: { src: string; alt: string; aspectRatio?: number }[];
   bodyText: string;
 };
 
-export default function AwardsRollCarousel({ images, bodyText }: AwardsRollCarouselProps) {
-  const slides = useMemo(() => images.filter(Boolean), [images]);
+export default function AwardsRollCarousel({ slides, bodyText }: AwardsRollCarouselProps) {
   const [activeIndex, setActiveIndex] = useState(0);
   const [orientationByImage, setOrientationByImage] = useState<Record<string, "portrait" | "landscape">>({});
 
@@ -21,7 +20,7 @@ export default function AwardsRollCarousel({ images, bodyText }: AwardsRollCarou
 
     Promise.all(
       slides.map(
-        (src) =>
+        ({ src }) =>
           new Promise<void>((resolve) => {
             const img = new window.Image();
             img.onload = () => {
@@ -85,18 +84,19 @@ export default function AwardsRollCarousel({ images, bodyText }: AwardsRollCarou
           className="flex transition-transform duration-500 ease-out"
           style={{ transform: `translateX(-${activeIndex * 100}%)` }}
         >
-          {slides.map((image, idx) => (
-            <div key={`${image}-${idx}`} className="flex min-w-full items-center justify-center p-4 md:p-6">
+          {slides.map(({ src, alt, aspectRatio }, idx) => (
+            <div key={src} className="flex min-w-full items-center justify-center p-4 md:p-6">
               <div
                 className={`relative w-full overflow-hidden rounded-md border border-white/20 ${
-                  (orientationByImage[image] ?? "landscape") === "portrait"
+                  aspectRatio || orientationByImage[src] === "portrait"
                     ? "mx-auto max-w-[420px] aspect-[3/4]"
                     : "max-w-[920px] aspect-[16/10]"
                 }`}
+                style={{ aspectRatio }}
               >
                 <Image
-                  src={image}
-                  alt={`Award ${idx + 1}`}
+                  src={src}
+                  alt={alt}
                   fill
                   className="object-cover"
                   sizes="(max-width: 768px) 100vw, 960px"

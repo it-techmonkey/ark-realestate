@@ -38,17 +38,19 @@ export type PropertyListing = {
   title: string;
   subtitle: string;
   beds: number;
-  baths: number;
+  baths: number | null;
   sqft: string;
   location: string;
   price: string;
   priceNumeric: number;
   propertyKind: PropertyKind;
+  residences?: { bedrooms: string; types: string };
   affordable: boolean;
   waterfront: boolean;
   developerPriority: number;
   featuredRank: number;
   image: string;
+  marketingFlyer?: string;
   latitude: number;
   longitude: number;
   builder: string;
@@ -105,6 +107,9 @@ export type ProjectRawItem = {
   updated_at?: string;
   created_at?: string;
   construction_inspection_date?: string;
+  propertyKind?: PropertyKind;
+  residences?: PropertyListing["residences"];
+  marketingFlyer?: string;
   statistics?: {
     total?: {
       price_from?: number;
@@ -181,6 +186,7 @@ function formatReadyDate(d?: string): string {
 
 function getBestImage(item: ProjectRawItem): string {
   return (
+    item.marketingFlyer ||
     item.cover?.src ||
     item.photos?.[0]?.src ||
     "https://images.unsplash.com/photo-1600596542815-ffad4c1539a9?w=900"
@@ -199,7 +205,8 @@ function mapRawToListing(
 ): ListingRow {
   const slug = item.slug ?? "";
   const title = item.title ?? "Property";
-  const beds = titleToBeds(title);
+  const maxBedroomsFromUnits = getProjectBedrooms(item);
+  const beds = item.residences ? maxBedroomsFromUnits : titleToBeds(title);
   const district = item.district?.title || "Dubai";
   const builder = item.builder || "Developer";
   const rawDesc = descriptions[slug] || "";
@@ -207,7 +214,7 @@ function mapRawToListing(
   const pf = safeNumber(item.statistics?.total?.price_from);
   const pt = safeNumber(item.statistics?.total?.price_to);
   const priceNumeric = pf && pt ? (pf + pt) / 2 : pf || pt || 0;
-  const propertyKind = inferPropertyKind(title);
+  const propertyKind = item.propertyKind ?? inferPropertyKind(title);
   const credenceCategory = getCredenceCategory(item);
   const waterfront =
     credenceCategory === "Waterfront" ||
@@ -218,7 +225,6 @@ function mapRawToListing(
   const location = district.includes("Dubai")
     ? district
     : `${district}, Dubai`;
-  const maxBedroomsFromUnits = getProjectBedrooms(item);
   const area = getProjectAreaSqFt(item);
   const matchesLux = matchesLuxuryTab(item, { luxuryBuilders5M });
   const cityId =
@@ -245,7 +251,7 @@ function mapRawToListing(
   const tabOffice = projectMatchesTabFilter(item, "office", luxuryBuilders5M);
   const tabOffPlan = projectMatchesTabFilter(item, "off-plan", luxuryBuilders5M);
 
-  let sqftDisplay = inferSqft(beds);
+  let sqftDisplay = item.residences ? "On request" : inferSqft(beds);
   if (area.max > 0 || area.min > 0) {
     const minR = Math.round(area.min || area.max);
     const maxR = Math.round(area.max || area.min);
@@ -260,15 +266,15 @@ function mapRawToListing(
     title,
     subtitle: district,
     beds,
-    baths: inferBaths(beds),
+    baths: item.residences ? null : inferBaths(beds),
     sqft: sqftDisplay,
     location,
-    price: priceToLabel(
-      item.statistics?.total?.price_from,
-      item.statistics?.total?.price_to
-    ),
+    price: item.residences && pf
+      ? `From AED ${pf.toLocaleString("en-US")}`
+      : priceToLabel(pf, pt),
     priceNumeric,
     propertyKind,
+    residences: item.residences,
     affordable,
     waterfront,
     developerPriority,
@@ -294,6 +300,7 @@ function mapRawToListing(
     tabOffice,
     tabOffPlan,
     image: getBestImage(item),
+    marketingFlyer: item.marketingFlyer,
     latitude: safeNumber(item.latitude),
     longitude: safeNumber(item.longitude),
     builder,
@@ -399,7 +406,7 @@ function englishMapLabelFromBuilder(builder: string, title: string): string {
 }
 
 export async function getHeatPointsForDevelopers(): Promise<HeatPoint[]> {
-  const listings = await getPropertyData(400);
+  const listings = (await getPropertyData(400)).filter((listing) => listing.latitude && listing.longitude);
   const grouped: HeatPoint[] = [];
 
   for (let i = 0; i < PRIORITY_DEVELOPERS.length; i++) {

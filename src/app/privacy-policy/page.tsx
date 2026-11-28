@@ -1,10 +1,13 @@
 import Link from "next/link";
+import { officeAddress } from "@/data/officeAddress";
 
 export const metadata = {
   title: "Privacy Policy | ARK Vision",
   description:
     "How ARK Vision International collects, uses, and protects your information.",
 };
+
+const fullOfficeAddress = [officeAddress.street, officeAddress.locality, officeAddress.country].join(", ");
 
 const toc = [
   { id: "company-information", label: "Company information" },
@@ -128,7 +131,7 @@ export default function PrivacyPolicyPage() {
                 </ul>
               </dd>
               <dt className="text-white/45">Registered address</dt>
-              <dd>Office No. 1101, Dubai, United Arab Emirates</dd>
+              <dd>{fullOfficeAddress}</dd>
               <dt className="text-white/45">Phone</dt>
               <dd className="space-y-1">
                 <a
@@ -388,7 +391,7 @@ export default function PrivacyPolicyPage() {
               <p className="font-medium text-white/90">
                 ARK VISION INTERNATIONAL REAL ESTATE L.L.C
               </p>
-              <p className="mt-3">Office No. 1101, Dubai, United Arab Emirates</p>
+              <p className="mt-3">{fullOfficeAddress}</p>
               <p className="mt-2">
                 Phone:{" "}
                 <a

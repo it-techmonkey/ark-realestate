@@ -1,6 +1,7 @@
 "use client";
 
 import dynamic from "next/dynamic";
+import { useMemo } from "react";
 import type { PropertyListing } from "@/lib/propertyData";
 
 const PropertyListingsMapInner = dynamic(
@@ -20,5 +21,9 @@ export default function PropertyListingsMap({
   listings: PropertyListing[];
   onInquire: (listing: PropertyListing) => void;
 }) {
-  return <PropertyListingsMapInner listings={listings} onInquire={onInquire} />;
+  const mappedListings = useMemo(
+    () => listings.filter((listing) => listing.latitude && listing.longitude),
+    [listings],
+  );
+  return <PropertyListingsMapInner listings={mappedListings} onInquire={onInquire} />;
 }

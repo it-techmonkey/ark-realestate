@@ -115,9 +115,9 @@ export default function HomeTopDevelopersSection({
                     <Heart size={14} />
                   </div>
                   <div className="absolute bottom-0 left-0 right-0 flex min-h-12 flex-wrap items-center gap-x-4 gap-y-1 bg-black/40 px-[18px] py-2 text-xs text-white/90">
-                    <span>{prop.beds} Beds</span>
-                    <span>{prop.baths} Baths</span>
-                    <span className="truncate">{prop.sqft}</span>
+                    <span>{prop.residences?.bedrooms ?? `${prop.beds} Beds`}</span>
+                    {prop.baths !== null && <span>{prop.baths} Baths</span>}
+                    {(!prop.residences || prop.areaMinSqFt > 0) && <span className="truncate">{prop.sqft}</span>}
                   </div>
                 </div>
               </Link>

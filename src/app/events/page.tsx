@@ -12,8 +12,6 @@ const IMTIAZ_WHATSAPP_URL = "https://wa.me/971556162589";
 /** Noon in this zone — used so calendar day matches the listed date when formatting. */
 const EVENT_DAY_REF_OFFSET: Partial<Record<string, string>> = {
   "Asia/Dubai": "+04:00",
-  "Africa/Lagos": "+01:00",
-  "America/Los_Angeles": "-08:00",
   "Australia/Melbourne": "+11:00",
   "Asia/Karachi": "+05:00",
   "Asia/Kolkata": "+05:30",

@@ -1,4 +1,5 @@
 import allDataJson from '@/data/all_data_uae_en.json';
+import { arkProjects } from '@/data/arkProjects';
 import categoriesConfig from '@/data/propertyCategories.config.json';
 import officeSlugs from '@/data/office-slugs.json';
 import commercialSlugs from '@/data/commercial-slugs.json';
@@ -338,7 +339,7 @@ export function runCredencePipeline(searchParams: URLSearchParams): CredencePipe
       maxPrice = maxPrice !== undefined && maxPrice > 0 ? Math.min(maxPrice, cap) : cap;
     }
 
-    let items: any[] = (allDataJson as any)?.data?.items || [];
+    let items: any[] = [...arkProjects.map((project) => ({ ...project })), ...allDataJson.data.items];
 
     // 1. Only allowed cities (1,2,3,5,7,14,52); if coords present they must be in UAE
     items = items.filter((p: any) => isProjectInAllowedCities(p));

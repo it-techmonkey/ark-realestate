@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
@@ -607,6 +608,15 @@ function PropertyCard({
     const set = new Set([listing.image, ...listing.gallery]);
     return Array.from(set).filter(Boolean);
   }, [listing]);
+  const activeImage = images[imgIdx];
+  const showingFlyer = Boolean(listing.marketingFlyer && activeImage === listing.marketingFlyer);
+  const stats = (
+    <>
+      <span>{listing.residences?.bedrooms ?? `${listing.beds} Beds`}</span>
+      {listing.baths !== null && <span>{listing.baths} Baths</span>}
+      {(!listing.residences || listing.areaMinSqFt > 0) && <span>{listing.sqft}</span>}
+    </>
+  );
 
   const handlePrev = (e: React.MouseEvent) => {
     e.preventDefault();
@@ -628,11 +638,23 @@ function PropertyCard({
           className="absolute inset-0 block z-0"
           aria-label={`View ${listing.title}`}
         >
-          <div
-            className="absolute inset-0 bg-cover bg-center transition-transform duration-700 group-hover:scale-[1.04]"
-            style={{ backgroundImage: `url(${images[imgIdx]})` }}
-          />
-          <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent opacity-60 transition-opacity group-hover:opacity-80" />
+          {showingFlyer ? (
+            <Image
+              src={activeImage}
+              alt={`${listing.title} project flyer`}
+              fill
+              className="bg-black object-contain"
+              sizes="(max-width: 639px) 95vw, (max-width: 1279px) 50vw, 33vw"
+            />
+          ) : (
+            <>
+              <div
+                className="absolute inset-0 bg-cover bg-center transition-transform duration-700 group-hover:scale-[1.04]"
+                style={{ backgroundImage: `url(${activeImage})` }}
+              />
+              <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent opacity-60 transition-opacity group-hover:opacity-80" />
+            </>
+          )}
         </Link>
         
         {/* Navigation Arrows */}
@@ -654,7 +676,7 @@ function PropertyCard({
         )}
 
         {/* Dots Indicator */}
-        {images.length > 1 && (
+        {images.length > 1 && !showingFlyer && (
           <div className="absolute bottom-14 left-0 right-0 z-20 flex justify-center gap-1.5 opacity-0 transition-opacity duration-300 group-hover:opacity-100">
             {images.map((_, i) => (
               <div 
@@ -679,13 +701,18 @@ function PropertyCard({
         <button className="absolute right-3 top-3 z-30 flex h-8 w-8 items-center justify-center rounded-full border border-white/10 bg-black/40 text-white/60 transition-all hover:bg-[#c9a84c] hover:border-[#c9a84c] hover:text-black">
           <Heart size={14} />
         </button>
-        <div className="absolute bottom-4 left-4 right-4 z-20 flex flex-wrap gap-3 text-[11px] font-light text-white/90">
-          <span>{listing.beds} Beds</span>
-          <span>{listing.baths} Baths</span>
-          <span>{listing.sqft}</span>
-        </div>
+        {!listing.marketingFlyer && (
+          <div className="absolute bottom-4 left-4 right-4 z-20 flex flex-wrap gap-3 text-[11px] font-light text-white/90">
+            {stats}
+          </div>
+        )}
       </div>
       <div className="border-t border-white/10 p-6">
+        {listing.marketingFlyer && (
+          <div className="mb-3 flex flex-wrap gap-3 text-xs text-white/70">
+            {stats}
+          </div>
+        )}
         <div className="flex flex-wrap items-center gap-2">
           <span className="border border-white/15 bg-black/30 px-2 py-0.5 text-[10px] uppercase tracking-wider text-[#c9a84c]/90">
             {listing.credenceCategory}

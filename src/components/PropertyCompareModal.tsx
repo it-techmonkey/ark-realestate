@@ -71,7 +71,7 @@ export default function PropertyCompareModal({
                 <td className="p-2 text-white/45">Beds</td>
                 {rows.map((l) => (
                   <td key={l.slug} className="p-2">
-                    {l.beds}
+                    {l.residences?.bedrooms ?? l.beds}
                   </td>
                 ))}
               </tr>
@@ -79,7 +79,7 @@ export default function PropertyCompareModal({
                 <td className="p-2 text-white/45">Baths</td>
                 {rows.map((l) => (
                   <td key={l.slug} className="p-2">
-                    {l.baths}
+                    {l.baths ?? "Varies by unit"}
                   </td>
                 ))}
               </tr>
@@ -103,7 +103,7 @@ export default function PropertyCompareModal({
                 <td className="p-2 text-white/45">Type</td>
                 {rows.map((l) => (
                   <td key={l.slug} className="p-2">
-                    {l.propertyKind}
+                    {l.residences?.types ?? l.propertyKind}
                   </td>
                 ))}
               </tr>
